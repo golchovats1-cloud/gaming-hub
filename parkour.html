@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Easy Parkour</title>
+
+<style>
+body{
+margin:0;
+overflow:hidden;
+background:black;
+}
+
+canvas{
+display:block;
+width:100vw;
+height:100vh;
+}
+
+#controls{
+position:fixed;
+bottom:0;
+width:100%;
+display:flex;
+justify-content:space-between;
+pointer-events:none;
+}
+
+.btn{
+pointer-events:auto;
+background:rgba(0,0,0,0.6);
+color:white;
+font-size:22px;
+padding:18px;
+margin:10px;
+border-radius:12px;
+user-select:none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="controls">
+<div class="btn" id="left">◀</div>
+<div class="btn" id="jump">▲</div>
+<div class="btn" id="right">▶</div>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+}
+resize();
+window.addEventListener("resize",resize);
+
+let gravity=0.55;
+let jumpPower=-10;
+
+let state="menu";
+let level=0;
+let TOTAL_LEVELS=40;
+let gameOver=false;
+
+let ball={x:50,y:500,w:40,h:40,vy:0};
+let platforms=[];
+let spikes=[];
+let moving=[];
+
+const bg=new Image(); bg.src="bg.png";
+const platformImg=new Image(); platformImg.src="map.PNG";
+const movingImg=new Image(); movingImg.src="map.png";
+const spikeImg=new Image(); spikeImg.src="ZOMBIE.png";
+const ballImg=new Image(); ballImg.src="shooter.png";
+
+const jumpSound=new Audio("CLICK.WAV");
+const deathSound=new Audio("INTRO.wav");
+
+function resetPlayer(){
+ball.x=50;
+ball.y=canvas.height-120;
+ball.vy=0;
+}
+
+function generateLevel(lv){
+platforms=[{x:0,y:canvas.height-50,w:canvas.width,h:50}];
+spikes=[];
+moving=[];
+
+let x=120;
+let y=canvas.height-120;
+let count=6+lv;
+
+for(let i=0;i<count;i++){
+y-=Math.random()*70+30;
+if(y<140)y=140;
+
+let rect={x:x,y:y,w:140,h:20};
+
+if(lv>=8 && Math.random()<0.3){
+moving.push({...rect,dir:1});
+}else{
+platforms.push(rect);
+}
+
+x+=Math.random()*140+80;
+}
+
+for(let sx=160;sx<canvas.width;sx+=80){
+spikes.push({x:sx,y:canvas.height-70,w:80,h:20});
+}
+}
+
+generateLevel(level);
+
+let keys={};
+let onGround=false;
+
+document.addEventListener("keydown",e=>{
+keys[e.key.toLowerCase()]=true;
+
+if(state==="menu" && e.code==="Space"){
+state="playing";
+}
+
+if(e.code==="Space" && !gameOver && onGround){
+ball.vy=jumpPower;
+jumpSound.play();
+}
+
+if(e.key==="r"){
+level=0;
+generateLevel(level);
+resetPlayer();
+gameOver=false;
+state="playing";
+}
+});
+
+document.addEventListener("keyup",e=>{
+keys[e.key.toLowerCase()]=false;
+});
+
+document.getElementById("left").ontouchstart=()=>keys["a"]=true;
+document.getElementById("left").ontouchend=()=>keys["a"]=false;
+
+document.getElementById("right").ontouchstart=()=>keys["d"]=true;
+document.getElementById("right").ontouchend=()=>keys["d"]=false;
+
+document.getElementById("jump").ontouchstart=()=>{
+if(state==="menu") state="playing";
+if(!gameOver && onGround){
+ball.vy=jumpPower;
+jumpSound.play();
+}
+};
+
+function collide(a,b){
+return a.x<b.x+b.w &&
+       a.x+a.w>b.x &&
+       a.y<b.y+b.h &&
+       a.y+a.h>b.y;
+}
+
+function update(){
+
+if(state!=="playing") return;
+
+if(!gameOver){
+
+if(keys["a"]) ball.x-=6;
+if(keys["d"]) ball.x+=6;
+
+ball.x=Math.max(0,Math.min(ball.x,canvas.width-ball.w));
+
+ball.vy+=gravity;
+ball.y+=ball.vy;
+
+onGround=false;
+
+platforms.forEach(p=>{
+if(collide(ball,p) && ball.vy>0){
+ball.y=p.y-ball.h;
+ball.vy=0;
+onGround=true;
+}
+});
+
+moving.forEach(m=>{
+m.x+=2*m.dir;
+if(m.x<0 || m.x>canvas.width-m.w) m.dir*=-1;
+
+if(collide(ball,m) && ball.vy>0){
+ball.y=m.y-ball.h;
+ball.vy=0;
+onGround=true;
+}
+});
+
+spikes.forEach(s=>{
+if(collide(ball,s)){
+deathSound.play();
+gameOver=true;
+}
+});
+
+if(ball.x>canvas.width-60 && !gameOver){
+level++;
+if(level>=TOTAL_LEVELS){
+state="win";
+}else{
+generateLevel(level);
+resetPlayer();
+}
+}
+}
+}
+
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.drawImage(bg,0,0,canvas.width,canvas.height);
+
+if(state==="menu"){
+ctx.fillStyle="black";
+ctx.font="40px Arial";
+ctx.fillText("EASY PARKOUR",canvas.width/2-150,canvas.height/2-20);
+ctx.font="20px Arial";
+ctx.fillText("Press SPACE",canvas.width/2-70,canvas.height/2+20);
+return;
+}
+
+if(state==="win"){
+ctx.fillStyle="black";
+ctx.font="40px Arial";
+ctx.fillText("YOU WIN!",canvas.width/2-100,canvas.height/2);
+return;
+}
+
+platforms.forEach(p=>{
+ctx.drawImage(platformImg,p.x,p.y,p.w,p.h);
+});
+
+moving.forEach(m=>{
+ctx.drawImage(movingImg,m.x,m.y,m.w,m.h);
+});
+
+spikes.forEach(s=>{
+ctx.drawImage(spikeImg,s.x,s.y,s.w,s.h);
+});
+
+ctx.drawImage(ballImg,ball.x,ball.y,ball.w,ball.h);
+
+ctx.fillStyle="black";
+ctx.font="20px Arial";
+ctx.fillText("Level: "+(level+1)+"/40",20,30);
+
+if(gameOver){
+ctx.fillStyle="red";
+ctx.font="30px Arial";
+ctx.fillText("YOU DIED!",canvas.width/2-90,canvas.height/2);
+ctx.font="20px Arial";
+ctx.fillText("Press R",canvas.width/2-40,canvas.height/2+30);
+}
+}
+
+function loop(){
+update();
+draw();
+requestAnimationFrame(loop);
+}
+
+resetPlayer();
+loop();
+</script>
+
+</body>
+</html>

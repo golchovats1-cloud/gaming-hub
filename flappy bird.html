@@ -1,0 +1,208 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Flappy Bird</title>
+<style>
+body{
+    margin:0;
+    background:black;
+    text-align:center;
+}
+canvas{
+    display:block;
+    margin:auto;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="game" width="400" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let state = "MENU";
+
+const bg = new Image();
+bg.src = "BG.png";
+
+const birdImg = new Image();
+birdImg.src = "ki.png";
+
+const pipeImg = new Image();
+pipeImg.src = "map.png";
+
+const jumpSound = new Audio("CLICK.WAV");
+const dieSound = new Audio("INTRO.WAV");
+
+let highScore = localStorage.getItem("highScore") || 0;
+
+let game = {};
+
+function resetGame(){
+    game = {
+        birdY:300,
+        birdVel:0,
+        pipeX:400,
+        pipeHeight:Math.random()*250+150,
+        score:0,
+        alive:true
+    };
+}
+
+let birdX = 80;
+let gravity = 0.5;
+let jump = -8;
+let pipeGap = 150;
+let pipeWidth = 60;
+
+// Keyboard
+document.addEventListener("keydown", e=>{
+    if(e.code==="Space" && game.alive && state==="PLAYING"){
+        game.birdVel = jump;
+        jumpSound.play();
+    }
+});
+
+// Mouse click
+canvas.addEventListener("click", ()=>{
+    if(state==="MENU"){
+        state="PLAYING";
+        resetGame();
+    }else if(state==="PLAYING" && game.alive){
+        game.birdVel = jump;
+        jumpSound.play();
+    }else if(!game.alive){
+        resetGame();
+    }
+});
+
+// Mobile touch
+canvas.addEventListener("touchstart", (e)=>{
+    e.preventDefault();
+
+    if(state==="MENU"){
+        state="PLAYING";
+        resetGame();
+    }else if(state==="PLAYING" && game.alive){
+        game.birdVel = jump;
+        jumpSound.play();
+    }else if(!game.alive){
+        resetGame();
+    }
+});
+
+function drawPipe(x,height){
+    ctx.save();
+    ctx.scale(1,-1);
+    ctx.drawImage(pipeImg,x,-height,60,400);
+    ctx.restore();
+
+    ctx.drawImage(pipeImg,x,height+pipeGap,60,300);
+}
+
+function checkCollision(){
+    if(game.birdY <=0 || game.birdY>=600) return true;
+
+    if(
+        birdX < game.pipeX + pipeWidth &&
+        birdX+40 > game.pipeX &&
+        (game.birdY < game.pipeHeight ||
+         game.birdY+40 > game.pipeHeight+pipeGap)
+    ){
+        return true;
+    }
+    return false;
+}
+
+function drawMenu(){
+    ctx.drawImage(bg,0,0,400,600);
+
+    ctx.fillStyle="black";
+    ctx.font="40px Arial";
+    ctx.fillText("FLAPPY BIRD",80,200);
+
+    ctx.fillStyle="red";
+    ctx.fillRect(140,250,120,50);
+
+    ctx.fillStyle="white";
+    ctx.font="20px Arial";
+    ctx.fillText("PLAY",175,282);
+}
+
+function drawGame(){
+    ctx.drawImage(bg,0,0,400,600);
+
+    if(game.alive){
+        game.birdVel += gravity;
+        game.birdY += game.birdVel;
+
+        game.pipeX -=4;
+
+        if(game.pipeX < -pipeWidth){
+            game.pipeX = 400;
+            game.pipeHeight = Math.random()*250+150;
+            game.score++;
+        }
+
+        if(checkCollision()){
+            dieSound.play();
+            game.alive=false;
+
+            if(game.score > highScore){
+                highScore = game.score;
+                localStorage.setItem("highScore", highScore);
+            }
+        }
+    }
+
+    drawPipe(game.pipeX,game.pipeHeight);
+
+    ctx.save();
+    ctx.translate(birdX+20,game.birdY+20);
+    ctx.rotate(-game.birdVel*0.05);
+    ctx.drawImage(birdImg,-20,-20,40,40);
+    ctx.restore();
+
+    ctx.fillStyle="black";
+    ctx.font="20px Arial";
+    ctx.fillText("Score: "+game.score,10,20);
+    ctx.fillText("High: "+highScore,10,50);
+
+    if(!game.alive){
+        ctx.fillStyle="red";
+        ctx.font="30px Arial";
+        ctx.fillText("Game Over",120,220);
+
+        ctx.fillStyle="red";
+        ctx.fillRect(140,260,120,50);
+
+        ctx.fillStyle="white";
+        ctx.font="20px Arial";
+        ctx.fillText("Restart",155,292);
+    }
+}
+
+function loop(){
+    ctx.clearRect(0,0,400,600);
+
+    if(state==="MENU"){
+        drawMenu();
+    }else{
+        drawGame();
+    }
+
+    requestAnimationFrame(loop);
+}
+
+resetGame();
+loop();
+</script>
+
+</body>
+</html>
+

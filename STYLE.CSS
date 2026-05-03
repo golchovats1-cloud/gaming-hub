@@ -1,0 +1,111 @@
+
+body{
+margin:0;
+font-family:Arial;
+background:#111;
+color:white;
+display:flex;
+}
+
+.sidebar{
+width:200px;
+background:rgb(0, 0, 0);
+padding:15px;
+height:100vh;
+}
+
+.sidebar button{
+width:100%;
+margin:5px 0;
+padding:10px;
+background:rgb(34, 34, 34);
+color:white;
+border:none;
+cursor:pointer;
+}
+
+.main{
+flex:1;
+}
+
+header{
+padding:10px;
+background:rgb(0, 0, 0);
+}
+
+#search{
+width:100%;
+padding:10px;
+font-size:16px;
+}
+
+.games{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+gap:20px;
+padding:20px;
+}
+
+.card{
+background:rgb(34, 34, 34);
+border-radius:10px;
+overflow:hidden;
+position:relative;
+transition:.2s;
+}
+
+.card:hover{
+transform:scale(1.05);
+}
+
+.card img{
+width:100%;
+height:250px;
+object-fit:cover;
+}
+
+.card p{
+text-align:center;
+}
+
+.card button{
+width:100%;
+padding:10px;
+border:none;
+background:#00aaff;
+color:white;
+cursor:pointer;
+}
+
+.fav{
+position:absolute;
+top:5px;
+right:10px;
+font-size:22px;
+cursor:pointer;
+}
+
+.player{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgb(0, 0, 0);
+display:none;
+}
+
+.player iframe{
+width:100%;
+height:100%;
+border:none;
+}
+
+.close{
+position:absolute;
+top:10px;
+right:10px;
+z-index:10;
+padding:10px;
+}
+

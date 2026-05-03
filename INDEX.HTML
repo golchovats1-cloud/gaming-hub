@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMING HUB</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="sidebar">
+<h2>🎮 GAMING HUB</h2>
+<button onclick="filterGames('all')">All</button>
+<button onclick="filterGames('action')">Action</button>
+<button onclick="filterGames('arcade')">Arcade</button>
+<button onclick="filterGames('platform')">Platform</button>
+<button onclick="showFavorites()">⭐ Favorites</button>
+</div>
+
+<div class="main">
+
+<header>
+<input type="text" id="search" placeholder="Search games..." onkeyup="searchGames()">
+</header>
+
+<div class="games" id="games">
+
+<div class="card" data-name="flappy bird" data-category="arcade">
+<span class="fav" onclick="toggleFav(this)">☆</span>
+<img src="KI.png">
+<p>Flappy Bird</p>
+<button onclick="playGame('FLAPPY BIRD.html')">Play</button>
+</div>
+
+<div class="card" data-name="parkour game" data-category="platform">
+<span class="fav" onclick="toggleFav(this)">☆</span>
+<img src="ZOMBIE.png">
+<p>PARKOUR GAME</p>
+<button onclick="playGame('PARKOUR.html')">Play</button>
+</div>
+
+</div>
+</div>
+
+<div id="player" class="player">
+<button class="close" onclick="closeGame()">✖</button>
+<iframe id="frame"></iframe>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
